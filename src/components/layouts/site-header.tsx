@@ -1,16 +1,10 @@
-import {
-  SignInButton,
-  SignUpButton,
-  SignedIn,
-  SignedOut,
-  UserButton,
-} from "@clerk/nextjs";
+import { SignInButton, SignUpButton, SignedIn, SignedOut } from "@clerk/nextjs";
 
 import { LayoutGrid } from "lucide-react";
 import Link from "next/link";
 
-import { DocsLink } from "@/components/layouts/docs-link";
 import { ModeToggle } from "@/components/layouts/mode-toggle";
+import { ClientUserButton } from "@/components/layouts/client-user-button";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 
@@ -31,7 +25,12 @@ export function SiteHeader() {
           >
             Tasks
           </Link>
-          <DocsLink />
+          <Link
+            href="/documents"
+            className="text-foreground/60 transition-colors hover:text-foreground"
+          >
+            Documents
+          </Link>
         </nav>
         <nav className="flex flex-1 items-center justify-end gap-2">
           <SignedOut>
@@ -48,7 +47,7 @@ export function SiteHeader() {
           </SignedOut>
           <SignedIn>
             <ModeToggle />
-            <UserButton />
+            <ClientUserButton />
           </SignedIn>
           <SignedOut>
             <ModeToggle />

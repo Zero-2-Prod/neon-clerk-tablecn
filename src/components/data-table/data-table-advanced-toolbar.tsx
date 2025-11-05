@@ -9,10 +9,12 @@ import { cn } from "@/lib/utils";
 interface DataTableAdvancedToolbarProps<TData>
   extends React.ComponentProps<"div"> {
   table: Table<TData>;
+  toolbarActions?: React.ReactNode;
 }
 
 export function DataTableAdvancedToolbar<TData>({
   table,
+  toolbarActions,
   children,
   className,
   ...props
@@ -29,6 +31,7 @@ export function DataTableAdvancedToolbar<TData>({
     >
       <div className="flex flex-1 flex-wrap items-center gap-2">{children}</div>
       <div className="flex items-center gap-2">
+        {toolbarActions}
         <DataTableViewOptions table={table} align="end" />
       </div>
     </div>
