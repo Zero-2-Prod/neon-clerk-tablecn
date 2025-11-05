@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { boolean, real, timestamp, varchar } from "drizzle-orm/pg-core";
+import { boolean, jsonb, real, serial, text, timestamp, varchar, vector } from "drizzle-orm/pg-core";
 import { pgTable } from "@/db/utils";
 
 import { generateId } from "@/lib/id";
@@ -36,5 +36,23 @@ export const tasks = pgTable("tasks", {
     .$onUpdate(() => new Date()),
 });
 
+export const documents = pgTable('documents', {
+  id: serial('id').primaryKey(),
+  title: text('title').notNull(),
+  content: jsonb('content').notNull(), // TipTap JSON
+  createdBy: varchar('created_by').notNull(),
+  visibility: varchar('visibility').default('private'), // public | private
+  tags: text('tags').array(),
+  vector: vector('vector', { dimensions: 1536 }), // pgvector
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+// Types //
+
+// Tasks Table
 export type Task = typeof tasks.$inferSelect;
 export type NewTask = typeof tasks.$inferInsert;
+
+// Documents Table
+export type Document = typeof documents.$inferSelect;
+export type NewDocument = typeof documents.$inferInsert;

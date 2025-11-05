@@ -1,6 +1,6 @@
 "use server";
 
-import { asc, eq, inArray, not } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { customAlphabet } from "nanoid";
 import { updateTag } from "next/cache";
 import { db } from "@/db/index";
@@ -34,38 +34,12 @@ export async function seedTasks(input: { count: number }) {
 
 export async function createTask(input: CreateTaskSchema) {
   try {
-    await db.transaction(async (tx) => {
-      const newTask = await tx
-        .insert(tasks)
-        .values({
-          code: `TASK-${customAlphabet("0123456789", 4)()}`,
-          title: input.title,
-          status: input.status,
-          label: input.label,
-          priority: input.priority,
-        })
-        .returning({
-          id: tasks.id,
-        })
-        .then(takeFirstOrThrow);
-
-      // Delete a task to keep the total number of tasks constant
-      await tx.delete(tasks).where(
-        eq(
-          tasks.id,
-          (
-            await tx
-              .select({
-                id: tasks.id,
-              })
-              .from(tasks)
-              .limit(1)
-              .where(not(eq(tasks.id, newTask.id)))
-              .orderBy(asc(tasks.createdAt))
-              .then(takeFirstOrThrow)
-          ).id,
-        ),
-      );
+    await db.insert(tasks).values({
+      code: `TASK-${customAlphabet("0123456789", 4)()}`,
+      title: input.title,
+      status: input.status,
+      label: input.label,
+      priority: input.priority,
     });
 
     updateTag("tasks");
@@ -164,12 +138,7 @@ export async function updateTasks(input: {
 
 export async function deleteTask(input: { id: string }) {
   try {
-    await db.transaction(async (tx) => {
-      await tx.delete(tasks).where(eq(tasks.id, input.id));
-
-      // Create a new task for the deleted one
-      await tx.insert(tasks).values(generateRandomTask());
-    });
+    await db.delete(tasks).where(eq(tasks.id, input.id));
 
     updateTag("tasks");
     updateTag("task-status-counts");
@@ -189,12 +158,7 @@ export async function deleteTask(input: { id: string }) {
 
 export async function deleteTasks(input: { ids: string[] }) {
   try {
-    await db.transaction(async (tx) => {
-      await tx.delete(tasks).where(inArray(tasks.id, input.ids));
-
-      // Create new tasks for the deleted ones
-      await tx.insert(tasks).values(input.ids.map(() => generateRandomTask()));
-    });
+    await db.delete(tasks).where(inArray(tasks.id, input.ids));
 
     updateTag("tasks");
     updateTag("task-status-counts");

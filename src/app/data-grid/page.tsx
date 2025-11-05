@@ -1,22 +1,66 @@
 import { Suspense } from "react";
-import { DataGridDemo } from "@/components/data-grid/data-grid-demo";
-import { Skeleton } from "@/components/ui/skeleton";
+import { DataTableSkeleton } from "@/components/data-table/data-table-skeleton";
+import { Shell } from "@/components/shell";
+import { getValidFilters } from "@/lib/data-table";
+import type { SearchParams } from "@/types";
+import { FeatureFlagsProvider } from "../components/feature-flags-provider";
+import { TasksTable } from "../components/tasks-table";
+import {
+  getEstimatedHoursRange,
+  getTaskPriorityCounts,
+  getTaskStatusCounts,
+  getTasks,
+} from "../lib/queries";
+import { searchParamsCache } from "../lib/validations";
 
-export default async function DataGridPage() {
+interface DataGridPageProps {
+  searchParams: Promise<SearchParams>;
+}
+
+export default function DataGridPage(props: DataGridPageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="container flex h-[calc(100dvh-5rem)] flex-col gap-4 py-4">
-          <div className="flex items-center gap-2 self-end">
-            <Skeleton className="h-7 w-18" />
-            <Skeleton className="h-7 w-18" />
-            <Skeleton className="h-7 w-18" />
-          </div>
-          <Skeleton className="h-full w-full" />
-        </div>
-      }
-    >
-      <DataGridDemo />
-    </Suspense>
+    <Shell>
+      <Suspense
+        fallback={
+          <DataTableSkeleton
+            columnCount={7}
+            filterCount={2}
+            cellWidths={[
+              "10rem",
+              "30rem",
+              "10rem",
+              "10rem",
+              "6rem",
+              "6rem",
+              "6rem",
+            ]}
+            shrinkZero
+          />
+        }
+      >
+        <FeatureFlagsProvider>
+          <TasksTableWrapper {...props} />
+        </FeatureFlagsProvider>
+      </Suspense>
+    </Shell>
   );
+}
+
+async function TasksTableWrapper(props: DataGridPageProps) {
+  const searchParams = await props.searchParams;
+  const search = searchParamsCache.parse(searchParams);
+
+  const validFilters = getValidFilters(search.filters);
+
+  const promises = Promise.all([
+    getTasks({
+      ...search,
+      filters: validFilters,
+    }),
+    getTaskStatusCounts(),
+    getTaskPriorityCounts(),
+    getEstimatedHoursRange(),
+  ]);
+
+  return <TasksTable promises={promises} />;
 }

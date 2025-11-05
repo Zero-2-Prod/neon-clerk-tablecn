@@ -29,7 +29,7 @@ export function SiteHeader() {
             href="/data-grid"
             className="text-foreground/60 transition-colors hover:text-foreground"
           >
-            Data Grid
+            Tasks
           </Link>
           <DocsLink />
         </nav>

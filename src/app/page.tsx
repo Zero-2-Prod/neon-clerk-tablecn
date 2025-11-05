@@ -1,66 +1,22 @@
 import { Suspense } from "react";
-import { DataTableSkeleton } from "@/components/data-table/data-table-skeleton";
-import { Shell } from "@/components/shell";
-import { getValidFilters } from "@/lib/data-table";
-import type { SearchParams } from "@/types";
-import { FeatureFlagsProvider } from "./components/feature-flags-provider";
-import { TasksTable } from "./components/tasks-table";
-import {
-  getEstimatedHoursRange,
-  getTaskPriorityCounts,
-  getTaskStatusCounts,
-  getTasks,
-} from "./lib/queries";
-import { searchParamsCache } from "./lib/validations";
+import { DataGridDemo } from "@/components/data-grid/data-grid-demo";
+import { Skeleton } from "@/components/ui/skeleton";
 
-interface IndexPageProps {
-  searchParams: Promise<SearchParams>;
-}
-
-export default function IndexPage(props: IndexPageProps) {
+export default async function IndexPage() {
   return (
-    <Shell>
-      <Suspense
-        fallback={
-          <DataTableSkeleton
-            columnCount={7}
-            filterCount={2}
-            cellWidths={[
-              "10rem",
-              "30rem",
-              "10rem",
-              "10rem",
-              "6rem",
-              "6rem",
-              "6rem",
-            ]}
-            shrinkZero
-          />
-        }
-      >
-        <FeatureFlagsProvider>
-          <TasksTableWrapper {...props} />
-        </FeatureFlagsProvider>
-      </Suspense>
-    </Shell>
+    <Suspense
+      fallback={
+        <div className="container flex h-[calc(100dvh-5rem)] flex-col gap-4 py-4">
+          <div className="flex items-center gap-2 self-end">
+            <Skeleton className="h-7 w-18" />
+            <Skeleton className="h-7 w-18" />
+            <Skeleton className="h-7 w-18" />
+          </div>
+          <Skeleton className="h-full w-full" />
+        </div>
+      }
+    >
+      <DataGridDemo />
+    </Suspense>
   );
-}
-
-async function TasksTableWrapper(props: IndexPageProps) {
-  const searchParams = await props.searchParams;
-  const search = searchParamsCache.parse(searchParams);
-
-  const validFilters = getValidFilters(search.filters);
-
-  const promises = Promise.all([
-    getTasks({
-      ...search,
-      filters: validFilters,
-    }),
-    getTaskStatusCounts(),
-    getTaskPriorityCounts(),
-    getEstimatedHoursRange(),
-  ]);
-
-  return <TasksTable promises={promises} />;
 }
