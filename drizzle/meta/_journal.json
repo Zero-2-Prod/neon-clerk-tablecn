@@ -1,5 +1,13 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1762311102492,
+      "tag": "0000_perpetual_captain_midlands",
+      "breakpoints": true
+    }
+  ]
 }
