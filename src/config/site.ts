@@ -1,9 +1,9 @@
 export type SiteConfig = typeof siteConfig;
 
 export const siteConfig = {
-  name: "Table",
+  name: "Data",
   description:
-    "Shadcn table with server side sorting, pagination, and filtering",
-  url: "https://tablecn.com",
-  links: { github: "https://github.com/sadmann7/tablecn" },
+    "Neon DB, Clerk auth, Shadcn table with server side sorting, pagination, and filtering",
+  url: "https://data.itcat6.com",
+  links: { github: "https://github.com/Zero-2-Prod/neon-clerk-tablecn" },
 };

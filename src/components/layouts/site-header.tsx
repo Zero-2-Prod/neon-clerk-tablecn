@@ -1,7 +1,14 @@
+import {
+  SignInButton,
+  SignUpButton,
+  SignedIn,
+  SignedOut,
+  UserButton,
+} from "@clerk/nextjs";
+
 import { LayoutGrid } from "lucide-react";
 import Link from "next/link";
 
-import { Icons } from "@/components/icons";
 import { DocsLink } from "@/components/layouts/docs-link";
 import { ModeToggle } from "@/components/layouts/mode-toggle";
 import { Button } from "@/components/ui/button";
@@ -26,18 +33,26 @@ export function SiteHeader() {
           </Link>
           <DocsLink />
         </nav>
-        <nav className="flex flex-1 items-center md:justify-end">
-          <Button variant="ghost" size="icon" className="size-8" asChild>
-            <Link
-              aria-label="GitHub repo"
-              href={siteConfig.links.github}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Icons.gitHub className="size-4" aria-hidden="true" />
-            </Link>
-          </Button>
-          <ModeToggle />
+        <nav className="flex flex-1 items-center justify-end gap-2">
+          <SignedOut>
+            <SignInButton>
+              <Button variant="ghost" size="sm">
+                Sign In
+              </Button>
+            </SignInButton>
+            <SignUpButton>
+              <Button variant="ghost" size="sm">
+                Sign Up
+              </Button>
+            </SignUpButton>
+          </SignedOut>
+          <SignedIn>
+            <ModeToggle />
+            <UserButton />
+          </SignedIn>
+          <SignedOut>
+            <ModeToggle />
+          </SignedOut>
         </nav>
       </div>
     </header>
